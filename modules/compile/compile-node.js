@@ -32,13 +32,13 @@ function compileChildren(targets, element, path, options, template) {
             // certain contexts, such as in `<tbody>` or `<tr>`. They are parsed
             // out by the HTML parser before they become DOM. However, it *is*
             // acceptable to write `<template>` tags in these contexts. So here
-            // we treat `<template>` as a pass-through to it's own `.content` –
-            // ie, the `<template>` is removed from compiled content and
-            // replaced with its own content.
+            // we treat a bare `<template>` (with no attributes) as a pass-through
+            // to it's own `.content` – ie, the `<template>` is removed from
+            // compiled content and replaced with its own content.
             //
             // TODO We may want this functionality to be opt-in with some kind of
             // attribute on the template or something.
-            if (children[n].content) {
+            if (children[n].constructor === HTMLTemplateElement && !children[n].attributes.length) {
                 const template = children[n];
                 const fragment = template.content;
 

@@ -1,12 +1,12 @@
 
-import get               from 'fn/get.js';
-import overload          from 'fn/overload.js';
-import trigger           from 'dom/trigger.js';
-import config            from '../config.js';
-import { stash }         from '../stash.js';
+import get       from 'fn/get.js';
+import overload  from 'fn/overload.js';
+import trigger   from 'dom/trigger.js';
+import config    from '../config.js';
+import { map }   from '../stash.js';
 import AttributeRenderer, { toAttributeString } from './renderer-attribute.js';
-import { stats }         from './renderer.js';
-import toText            from './to-text.js';
+import { stats } from './renderer.js';
+import toText    from './to-text.js';
 
 
 const A = Array.prototype;
@@ -37,7 +37,7 @@ events('input', document.body)
 **/
 
 function getElementValue(element) {
-    return stash.has(element) ? stash.get(element) :
+    return map.has(element) ? map.get(element) :
         'value' in element ? element.value :
         element.getAttribute('value') ;
 }
@@ -86,14 +86,14 @@ function setElementValue(element, value) {
     const isEnhanced = enhancedTypes[element.type];
 
     // If value is already stashed do nothing
-    if (isEnhanced && stash.has(element) && stash.get(element) === value) return;
+    if (isEnhanced && map.has(element) && map.get(element) === value) return;
 
     // Refuse to set value that does not conform to input type
     const expectedType = types[element.type];
     if (expectedType && typeof value !== expectedType) return;
 
     // Where input is an enhanced type stash object
-    if (isEnhanced) stash.set(element, value);
+    if (isEnhanced) map.set(element, value);
 
     // Convert to string with Literal's text rendering rules
     const string = toText(value);

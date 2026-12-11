@@ -16,9 +16,8 @@ import remove    from 'fn/remove.js';
 import decode    from 'dom/decode.js';
 import identify  from 'dom/identify.js';
 
-//
-
 import stash     from './stash.js';
+
 
 const scope = {};
 
@@ -27,6 +26,7 @@ const descriptors = Object.getOwnPropertyDescriptors(Math);
 let name;
 for (name in descriptors) scope[name] = Math[name];
 
+// Add Object, Number and helper functions to scope
 export default Object.assign(scope, {
     // Built-ins added to scope with shorter names for template brevity
     root:      document.documentElement,

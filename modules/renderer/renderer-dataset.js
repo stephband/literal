@@ -19,8 +19,8 @@ export default class DatasetRenderer extends AttributeRenderer {
 
         // A synchronous evaluation while data signal value is undefined binds
         // this renderer to changes to that signal, but if signal value is an
-        // object it renders immediately.
-        Signal.evaluate(this, this.evaluate);
+        // object it renders immediately. Cue next frame if any timed dependency is invalid.
+        if (Signal.evaluate(this, this.evaluate) || Signal.hasInvalidDependency) this.cue();
     }
 
     renderSingle(value) {

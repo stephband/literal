@@ -48,8 +48,8 @@ export default class TokensRenderer extends AttributeRenderer {
 
         // A synchronous evaluation while data signal value is undefined binds
         // this renderer to changes to that signal. If signal value is an `data`
-        // object it renders the renderer immediately.
-        Signal.evaluate(this, this.evaluate);
+        // object it renders the renderer immediately. Cue next frame if invalid.
+        if (Signal.evaluate(this, this.evaluate) || Signal.hasInvalidDependency) this.cue();
     }
 
     renderSingle(value) {

@@ -80,8 +80,10 @@ export default class AttributeRenderer extends Renderer {
             this.isCustomElement = isCustom;
         }
 
-        // Evaluate now unless explicitly told not to by subclass
-        if (isEvaluate !== false) Signal.evaluate(this, this.evaluate);
+        // Evaluate now unless explicitly told not to by subclass, cueing next frame if invalid
+        if (isEvaluate !== false) {
+            if (Signal.evaluate(this, this.evaluate) || Signal.hasInvalidDependency) this.cue();
+        }
     }
 
     evaluate() {

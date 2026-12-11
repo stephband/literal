@@ -10,3 +10,4 @@ Literal.scope = scope;
 export { Literal as default, Data, Signal, compiled };
 export { default as config } from './modules/config.js';
 export { urls }              from './modules/urls.js';
+export { default as stash }  from './modules/stash.js';

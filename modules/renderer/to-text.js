@@ -177,7 +177,7 @@ const toText = overload(toType, {
 
     'object': (object) => {
         if (Array.isArray(object))    return object.map(toText).join('');
-        if (object instanceof Signal) return toText(object.value);
+        if (Signal.isSignal(object))  return toText(object.value);
         if (object instanceof RegExp) return '/' + object.source + '/';
 
         // So. Streams and other objects with circular references fail to
