@@ -63,14 +63,12 @@ Deno.test('compileModule wraps template verbatim with named scope imports and sh
     // Base scope excludes `debug` (constName) and `shout` (shadowed by project scope)
     assertStringIncludes(src, "import { id, render } from 'literal/deno/scope.js';");
     assertStringIncludes(src, "import { shout } from '../../scope.js';");
-    assertStringIncludes(src, 'export default async function(consts = {}, data = {}, include) {');
-    assertStringIncludes(src, 'const { debug, url } = consts;');
-    assertStringIncludes(src, 'return render`<h1>${ shout(url.pathname) }</h1>`;');
+    assertStringIncludes(src, 'export default async ({ debug, url } = {}, data = {}, include) => render`<h1>${ shout(url.pathname) }</h1>`;');
 });
 
-Deno.test('precompiles .literal.html templates with consts, base scope, and async arrays', async () => {
+Deno.test('precompiles .literal.html templates with consts, base scope, async arrays, and clean arrow scope', async () => {
     await withTempProject({
-        'templates/page.literal.html': '<h1>${ url.pathname }</h1><p>${ values(data.items).map(v => `<span>${ slugify(v) }</span>`) }</p>'
+        'templates/page.literal.html': '<h1>${ url.pathname }</h1><p>${ values(data.items).map(v => `<span>${ slugify(v) }</span>`) }</p><i>${ typeof this }|${ typeof arguments }|${ typeof consts }</i>'
     }, async (dir) => {
         const out = await compileTemplate(path.join(dir, 'templates/page.literal.html'), {
             rootDir: dir,
@@ -86,7 +84,7 @@ Deno.test('precompiles .literal.html templates with consts, base scope, and asyn
             { items: { a: 'Blue In Green', b: 'So What' } }
         );
 
-        assertEquals(html, '<h1>/jazz</h1><p><span>blue-in-green</span><span>so-what</span></p>');
+        assertEquals(html, '<h1>/jazz</h1><p><span>blue-in-green</span><span>so-what</span></p><i>undefined|undefined|undefined</i>');
     });
 });
 

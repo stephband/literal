@@ -315,14 +315,14 @@ export function createInclude(sourcePath, consts = {}) {
 }
 
 /**
-render(templateOrPath, consts, dataObj)
+render(templateOrPath, consts, data)
 Renders a top-level template by registry path OR compiled template function
 (preserving full HTML documents without `<body>` extraction).
 **/
-export async function render(templateOrPath, consts = {}, dataObj = {}) {
+export async function render(templateOrPath, consts = {}, data = {}) {
     if (typeof templateOrPath === 'function') {
         const sourcePath = state.templatePaths.get(templateOrPath) || './';
-        return await templateOrPath(consts, dataObj, createInclude(sourcePath, consts));
+        return await templateOrPath(consts, data, createInclude(sourcePath, consts));
     }
 
     // Look up template by path in singleton registry or fall back on cache miss
@@ -335,7 +335,7 @@ export async function render(templateOrPath, consts = {}, dataObj = {}) {
         throw new Error(`Literal template registry entry for "${ resolved }" is not a function or string`);
     }
 
-    return await entry.value(consts, dataObj, createInclude(entry.key, consts));
+    return await entry.value(consts, data, createInclude(entry.key, consts));
 }
 
 export default render;

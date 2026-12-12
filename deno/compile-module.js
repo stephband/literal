@@ -1,12 +1,13 @@
 /**
 deno/compile-module.js
 Compiles a Literal template string into an ES module source string exporting
-`async function(consts = {}, data = {}, include)` with static named imports
-from Literal's scope (and optional project scope modules).
-Zero template rewriting, zero lexing, and zero runtime `new Function()`.
+`async ({ ... } = {}, data = {}, include) => render\`...\`` with static named
+imports from Literal's scope (and optional project scope modules).
+Using a top-level arrow function ensures `this === undefined` and avoids
+exposing `arguments` or a `consts` binding to template expressions.
 **/
 
-const PARAM_NAMES = ['consts', 'data', 'include', 'default'];
+const PARAM_NAMES = ['data', 'include', 'default'];
 
 /**
 quote(str)
@@ -59,13 +60,11 @@ export default function compileModule(source, options = {}) {
     if (options.id) lines.push(`// Compiled by literal/deno/compile-module.js from ${ options.id }`);
     if (importLines.length) lines.push(...importLines);
 
-    // Emit default async render function preserving template source verbatim
-    const constDecl = constList.length ? `    const { ${ constList.join(', ') } } = consts;\n` : '';
+    // Emit default async arrow function preserving template source verbatim
+    const firstParam = constList.length ? `{ ${ constList.join(', ') } } = {}` : '{} = {}' ;
     lines.push(
         '',
-        'export default async function(consts = {}, data = {}, include) {',
-        `${ constDecl }    return render\`${ source }\`;`,
-        '}',
+        `export default async (${ firstParam }, data = {}, include) => render\`${ source }\`;`,
         ''
     );
 
