@@ -1,136 +1,101 @@
+/**
+deno/scope.js
+Base set of server-side Literal template scope helpers exported as named ES
+module exports so compiled template modules can import them directly.
+**/
 
+// Base fn helpers already used by Literal
+export { default as args }        from 'fn/args.js';
+export { default as cache }       from 'fn/cache.js';
+export { default as get }         from 'fn/get.js';
+export { default as id }          from 'fn/id.js';
+export { default as isDefined }   from 'fn/is-defined.js';
+export { default as noop }        from 'fn/noop.js';
+export { default as nothing }     from 'fn/nothing.js';
+export { default as overload }    from 'fn/overload.js';
+export { default as remove }      from 'fn/remove.js';
 
-// This is the base set of scope functions. These functions are already used by
-// literal so they come at no cost to have them in scope by default.
+// Literal length & string helpers
+export { px, em, rem }            from './parse/parse-length.js';
+// TODO: Address markdown parsing separately
+// export { default as markdown } from './parse/parse-markdown.js';
+// TODO: Address documentation comments() separately
+// export { default as comments } from './scope/comments.js';
+export { default as render }      from './scope/render.js';
+export { default as pluralise }   from '../modules/scope/pluralise.js';
 
-import args      from 'fn/args.js';
-import cache     from 'fn/cache.js';
-import get       from 'fn/get.js';
-import id        from 'fn/id.js';
-import isDefined from 'fn/is-defined.js';
-import noop      from 'fn/noop.js';
-import nothing   from 'fn/nothing.js';
-import overload  from 'fn/overload.js';
-import remove    from 'fn/remove.js';
+// Extended library of fn helpers
+export { default as by }          from 'fn/by.js';
+export { default as capture }     from 'fn/capture.js';
+export { default as choose }      from 'fn/choose.js';
+export { default as clamp }       from 'fn/clamp.js';
+export { default as equals }      from 'fn/equals.js';
+export { default as exec }        from 'fn/exec.js';
+export { default as last }        from 'fn/last.js';
+export { default as matches }     from 'fn/matches.js';
+export { default as normalise }   from 'fn/normalise.js';
+export { default as denormalise } from 'fn/denormalise.js';
+export { default as getPath }     from 'fn/get-path.js';
+export { default as setPath }     from 'fn/set-path.js';
+export { default as slugify }     from 'fn/slugify.js';
+export { default as toCamelCase } from 'fn/to-camel-case.js';
+export { default as deg }         from 'fn/to-deg.js';
+export { default as rad }         from 'fn/to-rad.js';
+export { default as wrap }        from 'fn/wrap.js';
 
-import { px, em, rem } from './parse/parse-length.js';
-import markdown  from './parse/parse-markdown.js';
-import include   from './scope/include.js';
-import comments  from './scope/comments.js';
-import render    from './scope/render.js';
+// Math functions and constants
+export const abs      = Math.abs;
+export const acos     = Math.acos;
+export const acosh    = Math.acosh;
+export const asin     = Math.asin;
+export const asinh    = Math.asinh;
+export const atan     = Math.atan;
+export const atanh    = Math.atanh;
+export const atan2    = Math.atan2;
+export const ceil     = Math.ceil;
+export const cbrt     = Math.cbrt;
+export const expm1    = Math.expm1;
+export const clz32    = Math.clz32;
+export const cos      = Math.cos;
+export const cosh     = Math.cosh;
+export const exp      = Math.exp;
+export const floor    = Math.floor;
+export const fround   = Math.fround;
+export const hypot    = Math.hypot;
+export const imul     = Math.imul;
+export const log      = Math.log;
+export const log1p    = Math.log1p;
+export const log2     = Math.log2;
+export const log10    = Math.log10;
+export const max      = Math.max;
+export const min      = Math.min;
+export const pow      = Math.pow;
+export const random   = Math.random;
+export const round    = Math.round;
+export const sign     = Math.sign;
+export const sin      = Math.sin;
+export const sinh     = Math.sinh;
+export const sqrt     = Math.sqrt;
+export const tan      = Math.tan;
+export const tanh     = Math.tanh;
+export const trunc    = Math.trunc;
+export const E        = Math.E;
+export const LN10     = Math.LN10;
+export const LN2      = Math.LN2;
+export const LOG10E   = Math.LOG10E;
+export const LOG2E    = Math.LOG2E;
+export const PI       = Math.PI;
+export const SQRT1_2  = Math.SQRT1_2;
+export const SQRT2    = Math.SQRT2;
+export const f16round = Math.f16round;
 
+// Sane versions of isFinite() and isNaN() from Number
+export const isFinite  = Number.isFinite;
+export const isInteger = Number.isInteger;
+export const isNaN     = Number.isNaN;
 
-// Extend scope with library of functions
-
-import by          from 'fn/by.js';
-import capture     from 'fn/capture.js';
-import choose      from 'fn/choose.js';
-import clamp       from 'fn/clamp.js';
-import equals      from 'fn/equals.js';
-import exec        from 'fn/exec.js';
-import last        from 'fn/last.js';
-import matches     from 'fn/matches.js';
-import normalise   from 'fn/normalise.js';
-import denormalise from 'fn/denormalise.js';
-import getPath     from 'fn/get-path.js';
-import setPath     from 'fn/set-path.js';
-import slugify     from 'fn/slugify.js';
-import toCamelCase from 'fn/to-camel-case.js';
-import deg         from 'fn/to-deg.js';
-import rad         from 'fn/to-rad.js';
-import wrap        from 'fn/wrap.js';
-import pluralise   from '../modules/scope/pluralise.js';
-
-
-export default {
-    abs:      Math.abs,
-    acos:     Math.acos,
-    acosh:    Math.acosh,
-    asin:     Math.asin,
-    asinh:    Math.asinh,
-    atan:     Math.atan,
-    atanh:    Math.atanh,
-    atan2:    Math.atan2,
-    ceil:     Math.ceil,
-    cbrt:     Math.cbrt,
-    expm1:    Math.expm1,
-    clz32:    Math.clz32,
-    cos:      Math.cos,
-    cosh:     Math.cosh,
-    exp:      Math.exp,
-    floor:    Math.floor,
-    fround:   Math.fround,
-    hypot:    Math.hypot,
-    imul:     Math.imul,
-    log:      Math.log,
-    log1p:    Math.log1p,
-    log2:     Math.log2,
-    log10:    Math.log10,
-    max:      Math.max,
-    min:      Math.min,
-    pow:      Math.pow,
-    random:   Math.random,
-    round:    Math.round,
-    sign:     Math.sign,
-    sin:      Math.sin,
-    sinh:     Math.sinh,
-    sqrt:     Math.sqrt,
-    tan:      Math.tan,
-    tanh:     Math.tanh,
-    trunc:    Math.trunc,
-    E:        Math.E,
-    LN10:     Math.LN10,
-    LN2:      Math.LN2,
-    LOG10E:   Math.LOG10E,
-    LOG2E:    Math.LOG2E,
-    PI:       Math.PI,
-    SQRT1_2:  Math.SQRT1_2,
-    SQRT2:    Math.SQRT2,
-    f16round: Math.f16round,
-
-    // Sane versions of isFinite() and isNaN() from Number
-    isFinite:  Number.isFinite,
-    isInteger: Number.isInteger,
-    isNaN:     Number.isNaN,
-
-    // Object functions
-    assign:    Object.assign,
-    entries:   Object.entries,
-    keys:      Object.keys,
-    values:    Object.values,
-
-    args,
-    cache,
-    get,
-    id,
-    isDefined,
-    noop,
-    nothing,
-    overload,
-    remove,
-    px,
-    em,
-    rem,
-    markdown,
-    include,
-    comments,
-    render,
-    by,
-    capture,
-    choose,
-    clamp,
-    equals,
-    exec,
-    last,
-    matches,
-    normalise,
-    denormalise,
-    getPath,
-    setPath,
-    slugify,
-    toCamelCase,
-    deg,
-    rad,
-    wrap,
-    pluralise
-}
+// Object functions
+export const assign  = Object.assign;
+export const entries = Object.entries;
+export const keys    = Object.keys;
+export const values  = Object.values;

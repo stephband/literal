@@ -5,5 +5,7 @@
         "bolt/":    "https://cdn.jsdelivr.net/gh/stephband/bolt-2@1.1.0/"
     },
 
+    "nodeModulesDir": "none",
+
     "lock": false
 }
